@@ -63,6 +63,7 @@ function joinCourse(args) {
   const [courseId, traineeId] = args;
   const courseData = loadCourseData();
   const traineeData = loadTraineeData();
+  console .log('Course ID:', courseId,'\nTrainee ID:', traineeId,'\nCourse Data:', courseData,'\nTrainee Data:', traineeData);
 
   const course = courseData.find((course) => course.id === Number(courseId));
   const trainee = traineeData.find(
