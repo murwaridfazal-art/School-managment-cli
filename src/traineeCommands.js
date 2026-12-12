@@ -1,8 +1,25 @@
-import { saveTraineeData, loadTraineeData } from './storage.js';
+import { saveTraineeData, loadTraineeData,loadCourseData,saveCourseData } from './storage.js';
+import chalk from 'chalk';
 
 function addTrainee(args) {
   const [id, firstName, lastName] = args;
   const traineeData = loadTraineeData();
+  const existingTrainee = traineeData.find((trainee) => trainee.id === Number(id));
+
+if (existingTrainee) {
+  console.error(`Trainee with ID ${id} already exists.`);
+  return;
+}
+
+if (!Number.isInteger(Number(id))) {
+  console.error('Trainee ID must be a number.');
+  return;
+}
+
+if (!id || !firstName || !lastName) {
+  console.error('Please provide trainee ID, first name, and last name.');
+  return;
+}else{
   const newTrainee = {
     id: Number(id),
     firstName,
@@ -10,9 +27,9 @@ function addTrainee(args) {
   };
   traineeData.push(newTrainee);
   saveTraineeData(traineeData);
-  console.log(`Trainee ${firstName} ${lastName} added successfully.`);
+  console.log(chalk.green(`Trainee ${firstName} ${lastName} added successfully.`));
 }
-
+}
 function updateTrainee(args) {
   const [id, firstName, lastName] = args;
   const traineeData = loadTraineeData();
@@ -20,7 +37,7 @@ function updateTrainee(args) {
     (trainee) => trainee.id === Number(id)
   );
   if (traineeIndex === -1) {
-    console.error(`Trainee with ID ${id} not found.`);
+    console.error(chalk.red(`Trainee with ID ${id} not found.`));
     return;
   }
   traineeData[traineeIndex] = {
@@ -29,22 +46,35 @@ function updateTrainee(args) {
     lastName,
   };
   saveTraineeData(traineeData);
-  console.log(`Trainee with ID ${id} updated successfully.`);
+  console.log(chalk.green(`Trainee with ID ${id} updated successfully.`));
 }
 
 function deleteTrainee(args) {
   const [id] = args;
+
   const traineeData = loadTraineeData();
+  const courseData = loadCourseData();
+
   const traineeIndex = traineeData.findIndex(
     (trainee) => trainee.id === Number(id)
   );
+
   if (traineeIndex === -1) {
-    console.error(`Trainee with ID ${id} not found.`);
+    console.error('Trainee not found.');
     return;
   }
 
   traineeData.splice(traineeIndex, 1);
+
+  courseData.forEach((course) => {
+    course.participants = course.participants.filter(
+      (participantId) => Number(participantId) !== Number(id)
+    );
+  });
+
   saveTraineeData(traineeData);
+  saveCourseData(courseData);
+
   console.log(`Trainee with ID ${id} deleted successfully.`);
 }
 
@@ -53,11 +83,11 @@ function fetchTrainee(args) {
   const traineeData = loadTraineeData();
   const trainee = traineeData.find((trainee) => trainee.id === Number(id));
   if (!trainee) {
-    console.error(`Trainee with ID ${id} not found.`);
+    console.error(chalk.red(`Trainee with ID ${id} not found.`));
     return;
   }
   console.log(
-    `Trainee Details: ID: ${trainee.id}, First Name: ${trainee.firstName}, Last Name: ${trainee.lastName}`
+    chalk.blue(`Trainee Details: ID: ${trainee.id}, First Name: ${trainee.firstName}, Last Name: ${trainee.lastName}`)
   );
 }
 

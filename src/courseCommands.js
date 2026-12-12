@@ -1,4 +1,5 @@
 import { saveCourseData, loadCourseData, loadTraineeData } from './storage.js';
+import chalk from 'chalk';
 
 function addCourse(args) {
   const [id, name, startDate, participants] = args;
@@ -8,6 +9,16 @@ function addCourse(args) {
     console.error(`Course with ID ${id} already exists.`);
     return;
   }
+  if (!Number.isInteger(Number(id))) {
+  console.error('Course ID must be a number.');
+  return;
+}
+
+  if (!id || !name || !startDate) {
+  console.error('Please provide course ID, name, and start date.');
+  return;
+}
+else{
   const newCourse = {
     id: Number(id),
     name,
@@ -18,7 +29,7 @@ function addCourse(args) {
   saveCourseData(courseData);
   console.log(`Course ${name} added successfully.`);
 }
-
+}
 function updateCourse(args) {
   const [id, name, startDate, participants] = args;
   const courseData = loadCourseData();
@@ -63,7 +74,6 @@ function joinCourse(args) {
   const [courseId, traineeId] = args;
   const courseData = loadCourseData();
   const traineeData = loadTraineeData();
-  console .log('Course ID:', courseId,'\nTrainee ID:', traineeId,'\nCourse Data:', courseData,'\nTrainee Data:', traineeData);
 
   const course = courseData.find((course) => course.id === Number(courseId));
   const trainee = traineeData.find(
@@ -79,20 +89,19 @@ function joinCourse(args) {
     console.error(`Trainee with ID ${traineeId} not found.`);
     return;
   }
-
-  if (course.participants.includes(traineeId)) {
-    console.error(
-      `Trainee with ID ${traineeId} is already enrolled in course ${course.name}.`
+  if (course.participants.some((id) => id === Number(traineeId))) {
+    console.log(
+      chalk.yellow(
+        `Trainee with ID ${traineeId} is already enrolled in course ${course.name}.`
+      )
     );
     return;
   }
-  const traineeCourse = courseData.find((course) =>
-    course.participants.includes(traineeId)
+  const traineeCourse = courseData.filter((course) =>
+    course.participants.some((id) => id === Number(traineeId))
   );
   if (traineeCourse && traineeCourse.length >= 5) {
-    console.error(
-      `Trainee cannot be enrolled in more than 5 courses. Trainee with ID ${traineeId} is already enrolled in course ${traineeCourse.name}.`
-    );
+    console.error(`Trainee cannot be enrolled in more than 5 courses.`);
     return;
   }
   if (course.participants.length >= 20) {
@@ -101,7 +110,9 @@ function joinCourse(args) {
   }
   course.participants.push(Number(traineeId));
   saveCourseData(courseData);
-  console.log(`Trainee joined course ${course.name} successfully.`);
+  console.log(
+    chalk.green(`Trainee joined course ${course.name} successfully.`)
+  );
 }
 
 function leaveCourse(args) {
