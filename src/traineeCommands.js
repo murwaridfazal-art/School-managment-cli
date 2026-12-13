@@ -54,6 +54,39 @@ export function applyTraineeUpdate(trainees, id, firstName, lastName, email) {
 
   return { error: null, trainees: updated };
 }
+function updateTrainee(args) {
+  const [id, firstName, lastName] = args;
+  const traineeData = loadTraineeData();
+  const traineeIndex = traineeData.findIndex(
+    (trainee) => trainee.id === Number(id)
+  );
+  if (traineeIndex === -1) {
+    console.error(chalk.red(`Trainee with ID ${id} not found.`));
+    return;
+  }
+  traineeData[traineeIndex] = {
+    id: Number(id),
+    firstName,
+    lastName,
+  };
+  saveTraineeData(traineeData);
+  console.log(chalk.green(`Trainee with ID ${id} updated successfully.`));
+}
+
+function deleteTrainee(args) {
+  const [id] = args;
+
+  const traineeData = loadTraineeData();
+  const courseData = loadCourseData();
+
+  const traineeIndex = traineeData.findIndex(
+    (trainee) => trainee.id === Number(id)
+  );
+
+  if (traineeIndex === -1) {
+    console.error('Trainee not found.');
+    return;
+  }
 
 export function joinCourseRule(trainees, courses, traineeId, courseId) {
   const tId = Number(traineeId);
